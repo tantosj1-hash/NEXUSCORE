@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GERADO-PELO-BUILD'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>CapySus: Refúgio da Lagoa — Beta</title>
+<style>
+/*@STYLES@*/
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Mapa do jogo CapySus"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="taskPanel">
+    <div class="ttl"><span>Preservação do Refúgio</span><span id="roleTag"></span></div>
+    <div id="barWrap"><div id="bar"></div></div>
+    <ul id="taskList"></ul>
+  </div>
+  <div id="zoneTag">—</div>
+  <div id="alerts"></div>
+  <div id="miniWrap" title="Abrir mapa (M)"><canvas id="mini" width="420" height="280"></canvas></div>
+  <div id="topBtns"><button id="btnMute" type="button">🔊</button><button id="btnPause" type="button">⏸ Pausa</button></div>
+  <div id="actions">
+    <button id="btnSab" class="act hidden" type="button">SABOTAR<small>F</small><span class="cd" id="cdSab"></span></button>
+    <button id="btnKill" class="act hidden" type="button">ENEVOAR<small>Q</small><span class="cd" id="cdKill"></span></button>
+    <button id="btnReport" class="act" type="button">REPORTAR<small>R</small></button>
+    <button id="btnUse" class="act" type="button"><span id="useLbl">USAR</span><small>E / Espaço</small></button>
+  </div>
+  <div id="joy" class="hidden"><div id="joyKnob"></div></div>
+  <div id="toast"></div>
+</div>
+
+<!-- Lobby -->
+<div id="menu" class="screen">
+  <div class="card">
+    <h1>🦫 CapySus: Refúgio da Lagoa</h1>
+    <p class="sub">Protótipo beta · dedução social com capivaras · 1 jogador humano + capivaras controladas pelo computador</p>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <h3>Sua capivara</h3>
+        <div class="row"><canvas id="preview" width="440" height="340"></canvas></div>
+        <div class="row" style="margin-top:10px">
+          <input id="inName" type="text" maxlength="12" placeholder="Seu nome" autocomplete="off" spellcheck="false" style="width:200px">
+          <button id="btnRandom" type="button" class="ghost">🎲 Aleatório</button>
+        </div>
+        <p class="sub" id="idLine" style="font-size:13px"></p>
+      </div>
+      <div>
+        <h3>Camada 1 — Pelagem</h3><div class="swatches" id="coatSw"></div>
+        <h3>Camada 2 — Padrão corporal</h3><div class="chips" id="patChips"></div>
+        <h3>Camada 4 — Acessório</h3><div class="chips" id="accChips"></div>
+        <p class="sub" style="font-size:12px">Camada 3 (lenço + número/símbolo) é atribuída automaticamente e é única por jogador.</p>
+      </div>
+    </div>
+    <h3>Partida</h3>
+    <div class="row">
+      <label class="chk">Jogadores <select id="selPlayers"></select></label>
+      <label class="chk">Seu papel <select id="selRole"><option value="random">Sorteado</option><option value="pacific">Capivara Pacífica</option><option value="traitor">Capi da Névoa (Traidora)</option></select></label>
+      <label class="chk">Reunião <select id="selMeet"><option value="short">Curta (10s + 25s)</option><option value="normal" selected>Normal (15s + 35s)</option><option value="long">Longa (30s + 45s)</option></select></label>
+      <label class="chk"><input type="checkbox" id="chkReveal"> Modo teste: revelar papéis</label>
+    </div>
+    <div class="row" style="margin-top:16px;justify-content:space-between">
+      <div class="row"><button id="btnHelp" type="button" class="ghost">❓ Como jogar</button><button id="btnStory" type="button" class="ghost">📜 História</button></div>
+      <button id="btnStart" type="button" class="primary" style="font-size:18px;padding:12px 28px">Entrar no Refúgio ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- História / Ajuda -->
+<div id="info" class="screen hidden"><div class="card" style="max-width:760px"><div id="infoBody"></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button id="btnInfoClose" type="button" class="primary">Voltar</button></div></div></div>
+
+<!-- Intro de papel -->
+<div id="intro" class="screen hidden"><div class="card" style="max-width:640px;text-align:center"><div id="introBody"></div><button id="btnIntroGo" type="button" class="primary" style="margin-top:14px">Começar</button></div></div>
+
+<!-- Modal tarefa -->
+<div id="modal" class="overlay hidden"><div class="card">
+  <div id="modalHead"><span id="modalTitle"></span><button id="btnModalClose" type="button" class="ghost">✕ Fechar <small>(Esc)</small></button></div>
+  <p id="modalHint"></p>
+  <canvas id="mg" width="720" height="480"></canvas>
+</div></div>
+
+<!-- Sabotagem -->
+<div id="sabPanel" class="overlay hidden"><div class="card">
+  <div class="row" style="justify-content:space-between"><h2>Sabotagens</h2><button id="btnSabClose" type="button" class="ghost">✕</button></div>
+  <p class="sub" id="sabCd"></p>
+  <div id="sabList"></div>
+</div></div>
+
+<!-- Mapa grande -->
+<div id="bigMap" class="overlay hidden"><div style="text-align:center"><canvas id="bigMapCv" width="1200" height="800"></canvas><p class="sub">Toque/clique ou pressione M para fechar</p></div></div>
+
+<!-- Reunião -->
+<div id="meeting" class="overlay hidden"><div class="card">
+  <div id="meetHead"><h2 id="meetTitle" style="margin:0">Reunião na Pedra Central</h2><div><span id="meetPhase" class="sub"></span> <span id="meetTimer"></span></div></div>
+  <div id="meetBody">
+    <div id="voteGrid"></div>
+    <div id="chatBox"><div id="chatLog" aria-live="polite"></div>
+      <form id="chatForm" autocomplete="off"><input id="chatIn" type="text" maxlength="80" placeholder="Digite (ex.: vi a #3 perto da Estufa)"><button type="submit">Enviar</button></form></div>
+  </div>
+  <div id="meetFoot"><span class="sub" id="meetInfo"></span><button id="btnSkip" type="button">Pular voto</button></div>
+</div></div>
+
+<!-- Resultado expulsão -->
+<div id="eject" class="screen hidden" style="z-index:45"><div class="card" style="max-width:640px;text-align:center"><div id="ejectBody"></div></div></div>
+
+<!-- Pausa -->
+<div id="pause" class="overlay hidden"><div class="card" style="max-width:420px;text-align:center"><h2>Pausado</h2>
+  <div class="row" style="justify-content:center;flex-direction:column"><button id="btnResume" type="button" class="primary">Continuar</button><button id="btnPauseHelp" type="button">Como jogar</button><button id="btnQuit" type="button" class="danger">Sair para o lobby</button></div></div></div>
+
+<!-- Fim -->
+<div id="end" class="screen hidden"><div class="card" style="max-width:720px;text-align:center"><div id="endBody"></div><button id="btnAgain" type="button" class="primary" style="margin-top:10px">Jogar novamente</button></div></div>
+<script>
+/*@SCRIPT@*/
+</script>
+</body>
+</html>
