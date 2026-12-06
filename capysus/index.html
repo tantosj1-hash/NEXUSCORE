@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5C4erZ3uDIMPfqn3fZhs4qFVHpOab1rBEySv/NszqPA='; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xcy7wgn6of5iBZz6kxMnBFEfpmWUb1n5qY+u7nsOry4='; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <title>CapySus: Refúgio da Lagoa — Beta</title>
@@ -804,7 +804,7 @@ function botThink(p, dt) {
       }
       const arrived = p.alive ? followPath(p, dt, sp) : ghostMove(p, dt, sp);
       if (!arrived) break;
-      if (p.state === 'toTask') { const t = p.goal.data; p.state = 'task'; p.stateT = TASKS[t.id].dur * (t.id === 'colheita' ? 0.9 : 1.8) + rand(1.5, 4.5); // bots são mais lentos que humanos: dá tempo de jogo à Traidora p.tasking = { id: t.id, visual: true }; }
+      if (p.state === 'toTask') { const t = p.goal.data; p.state = 'task'; p.stateT = TASKS[t.id].dur * (t.id === 'colheita' ? 0.9 : 1.8) + rand(1.5, 4.5); /* bots mais lentos que humanos: dá tempo de jogo à Traidora */ p.tasking = { id: t.id, visual: true }; }
       else if (p.state === 'toFake') { p.state = 'fake'; p.stateT = rand(3, 7); p.faking = true; p.mem.lastTask = zoneAt(p.x, p.y); }
       else if (p.state === 'toValve') { p.state = s.heat.on ? 'valve' : 'idle'; }
       else if (p.state === 'toSwitch') { p.state = 'fixSwitch'; p.stateT = 5; }
